@@ -22,7 +22,7 @@
   
    cd "C:\laragon\www\incident_tracker"
 
-   *(Примечание: если вы скачали архив с GitHub, папка может называться `incident_tracker-main` — укажите актуальное имя).*
+ 
 4. Примените миграции для настройки базы данных:
   
    php yii migrate
