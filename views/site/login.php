@@ -27,14 +27,12 @@ $this->title = 'Вход';
 
             <?= $form->field($model, 'email')->textInput([
                 'autofocus'   => true,
-                'placeholder' => 'you@example.com',
-            ])->label('Email') ?>
+                'placeholder' => 'Введите электронную почту',
+            ])->label('Электронная почта') ?>
 
             <?= $form->field($model, 'password')->passwordInput([
                 'placeholder' => '••••••••',
             ])->label('Пароль') ?>
-
-           
 
             <div class="d-grid mt-4">
                 <?= Html::submitButton('Войти', [

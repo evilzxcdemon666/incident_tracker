@@ -39,13 +39,25 @@ $this->title = 'Регистрация';
                 'placeholder' => '••••••••',
             ])->label('Пароль') ?>
 
+            <?= $form->field($model, 'role')
+                ->dropDownList([
+                    '' => 'Выберите роль',
+                    0  => 'Сотрудник',
+                    1  => 'Администратор',
+                ], [
+                    'class' => 'form-select',
+                    'options' => [
+                        '' => ['disabled' => true, 'hidden' => true, 'selected' => true],
+                    ],
+                ])
+                ->label('Роль', ['class' => 'form-label fw-semibold']) ?>
+
             <div class="d-grid mt-4">
                 <?= Html::submitButton('Зарегистрироваться', [
                     'class' => 'btn btn-primary',
                     'name'  => 'register-button',
                 ]) ?>
             </div>
-
             <?php ActiveForm::end(); ?>
 
             <hr class="my-4">

@@ -20,7 +20,15 @@ class m261204_084925_create_user_table extends Migration
             'role' => $this->boolean()->defaultValue(false),
 
         ]);
+
+         $this->insert('user', [
+            'name' => 'admin',
+            'email' => 'admin@admin.com',
+            'password' => Yii::$app->security->generatePasswordHash('123123'),
+            'role' => 1,
+        ]);
     }
+    
 
     /**
      * {@inheritdoc}
@@ -28,5 +36,6 @@ class m261204_084925_create_user_table extends Migration
     public function safeDown()
     {
         $this->dropTable('{{%user}}');
+        $this->delete('user', ['email' => ['admin@admin.com']]);
     }
 }

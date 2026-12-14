@@ -81,7 +81,7 @@ class SiteController extends Controller
             if (Yii::$app->user->identity->role === 1) { 
                 return $this->redirect(['incident/index']);
             }
-            return $this->goBack(); // или $this->redirect(['site/index']);
+            return $this->goBack(); 
         }
 
         $model->password = '';

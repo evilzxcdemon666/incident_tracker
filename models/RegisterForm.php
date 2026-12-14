@@ -17,6 +17,7 @@ class RegisterForm extends Model
     public $name;
     public $email;
     public $password;
+    public $role = 0;
 
     /**
      * @return array the validation rules.
@@ -29,6 +30,7 @@ class RegisterForm extends Model
             ['email', 'email'],
             [['email'], 'unique', 'targetClass' => '\app\models\User', 'message' => 'Пользователь с такой почтой уже существует'],
             ['password', 'string'],
+            ['role', 'in', 'range' => [0, 1]],
         ];
     }
 
@@ -39,6 +41,7 @@ class RegisterForm extends Model
             'name' => Yii::t('app', 'Имя'),
             'email' => Yii::t('app', 'Почта'),
             'password' => Yii::t('app', 'Пароль'),
+            'role'     => 'Роль'
         ];
     }
 
@@ -51,6 +54,7 @@ class RegisterForm extends Model
         $user = new User();
         $user->name = $this->name;
         $user->email = $this->email;
+        $user->role = ((int) $this->role === 1) ? 2 : 0;
         $user->password = Yii::$app->security->generatePasswordHash($this->password);
 
         return $user->save();

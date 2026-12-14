@@ -6,12 +6,6 @@
 * **Администратор** — имеет доступ ко всем инцидентам и может управлять ими.
 * **Пользователь** — может создавать и отслеживать только свои заявки.
 
-### Доступ в панель администратора
-* **Email:** `admin@admin.com`
-* **Пароль:** `123123`
-
----
-
 ## Запуск проекта
 
 Проект разрабатывался и тестировался в локальном окружении **Laragon**. Для корректной работы рекомендуется использовать именно его.
@@ -22,32 +16,54 @@
   
    cd "C:\laragon\www\incident_tracker"
 
+4. Установите зависимости
+   bash
+      composer install
+   Это создаст папку vendor/ и файл vendor/autoload.php, без которого Yii не запустится
+5. Откройте config/db.php и укажите доступы к вашей MySQL:
+
+php
+return [
+    'class'    => 'yii\db\Connection',
+    'dsn'      => 'mysql:host=localhost;dbname=incident_tracker',
+    'username' => 'root',
+    'password' => '',
+    'charset'  => 'utf8mb4',
+];
+
+6. Далее создайте базу данных в MySQL 
+```sql
+CREATE DATABASE incident_tracker CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
  
-4. Примените миграции для настройки базы данных:
+7. Примените миграции для настройки базы данных:
   
    php yii migrate
  
-5. Запустите встроенный веб-сервер Yii:
+8. Запустите встроенный веб-сервер Yii:
    
    php yii serve
    
-6. Откройте в браузере адрес, который появится в терминале (обычно `http://localhost:8080`).
+9. Откройте в браузере адрес, который появится в терминале (обычно `http://localhost:8080`).
+
+### Доступ в панель администратора
+* **Email:** `admin@admin.com`
+* **Пароль:** `123123`
+
+Чек-лист проверки
+Laragon запущен, MySQL работает.
+
+База incident_tracker создана.
+
+config/db.php настроен под ваше окружение.
+
+composer install выполнен (есть папка vendor/).
+
+php yii migrate прошёл без ошибок, созданы таблицы.
+
+Вход admin@admin.com / 123123 работает, открывается /incident/index.
+
+Сотрудник видит только свои заявки; не может открыть/изменить чужую (403).
+
+Сотрудник не может менять статус/приоритет.
 
 
-
-## Решение возможных проблем
-
-Если при запуске миграций или сервера возникает ошибка об отсутствии `autoload.php`:
-
-```text
-Warning: require(.../vendor/autoload.php): Failed to open stream: No such file or directory
-Fatal error: Uncaught Error: Failed opening required '.../vendor/autoload.php'
-```
-
-Это означает, что в проекте не установлены зависимости. Чтобы исправить ошибку, выполните в терминале команду:
-
-
-composer install
-
-
-После завершения установки повторите шаги запуска (`php yii migrate` и `php yii serve`).

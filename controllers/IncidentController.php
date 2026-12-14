@@ -6,8 +6,10 @@ use app\models\Comments;
 use app\models\Incidents;
 use app\models\IncidentsSearch;
 use Yii;
+use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 
 /**
@@ -22,7 +24,7 @@ class IncidentController extends Controller
     {
         return [
             'access' => [
-                'class' => \yii\filters\AccessControl::class,
+                'class' => AccessControl::class,
                 'rules' => [
                     [
                         'allow' => true,
@@ -34,107 +36,126 @@ class IncidentController extends Controller
                     ],
                     [
                         'allow' => true,
-                        'actions' => ['create', 'update', 'view', 'delete'],
+                        'actions' => ['create', 'update', 'view', 'delete', 'my'],
                         'roles' => ['@'],
                     ],
                 ],
             ],
             'verbs' => [
-                'class' => \yii\filters\VerbFilter::class,
+                'class' => VerbFilter::class,
                 'actions' => [
                     'delete' => ['POST'],
                 ],
             ],
         ];
     }
-    /**
-     * Lists all Incidents models.
-     *
-     * @return string
-     */
+
+    
     public function actionIndex()
     {
         $searchModel = new IncidentsSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
         return $this->render('index', [
-            'searchModel' => $searchModel,
+            'searchModel'  => $searchModel,
             'dataProvider' => $dataProvider,
         ]);
     }
 
-    /**
-     * Displays a single Incidents model.
-     * @param int $id ID
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    public function actionView($id)
+    
+    public function actionMy()
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
+        $searchModel = new IncidentsSearch();
+        $dataProvider = $searchModel->search($this->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel'  => $searchModel,
+            'dataProvider' => $dataProvider,
         ]);
     }
-
-    /**
-     * Creates a new Incidents model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
-    public function actionCreate()
-    {
-        $model = new Incidents();
-        $model->user_id = Yii::$app->user->id;
-        $model->status = 'Новый';
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            if (Yii::$app->user->identity && Yii::$app->user->identity->role === 1) {
-                return $this->redirect(['incident/index']);
-            }
-            return $this->redirect(['site/index']);
-        }
-        return $this->render('create', ['model' => $model]);
-    }
-
-    /**
-     * Updates an existing Incidents model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id ID
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    public function actionUpdate($id)
+    public function actionView($id)
     {
         $model = $this->findModel($id);
+        $this->checkAccess($model);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            Yii::$app->session->setFlash('success', 'Инцидент обновлён.');
-            return $this->redirect(['view', 'id' => $model->id]);
-        }
-
-        return $this->render('update', [
+        return $this->render('view', [
             'model'        => $model,
             'commentModel' => new Comments(),
         ]);
     }
 
-    /**
-     * Deletes an existing Incidents model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id ID
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
+    public function actionCreate()
+    {
+        $model = new Incidents();
+        $model->user_id = Yii::$app->user->id;
+        $model->status  = 'Новый';
+
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            if (Yii::$app->user->identity && (int) Yii::$app->user->identity->role === 1) {
+                return $this->redirect(['incident/index']);
+            }
+            return $this->redirect(['site/index']);
+        }
+
+        return $this->render('create', ['model' => $model]);
+    }
+
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+        $this->checkAccess($model);
+
+        if ($this->request->isPost) {
+            $oldStatus   = $model->status;
+            $oldPriority = $model->priority;
+
+            if ($model->load($this->request->post())) {
+                if ((int) Yii::$app->user->identity->role !== 1) {
+                    $model->status   = $oldStatus;
+                    $model->priority = $oldPriority;
+                }
+
+                if ($model->save()) {
+                    Yii::$app->session->setFlash('success', 'Инцидент обновлён.');
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
+            }
+        }
+
+        return $this->render('update', [
+            'model' => $model,
+        ]);
+    }
+
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+        $this->checkAccess($model);
+        $model->delete();
 
         return $this->redirect(['index']);
     }
+    /**
+     * @throws ForbiddenHttpException
+     */
+    protected function checkAccess($model)
+    {
+        $user = Yii::$app->user->identity;
 
+        if (!$user) {
+            throw new ForbiddenHttpException('Требуется вход.');
+        }
+
+        if ((int) $user->role === 1) {
+            return;
+        }
+        if ((int) $model->user_id !== (int) $user->id) {
+            throw new ForbiddenHttpException('Нет прав на работу с этим инцидентом.');
+        }
+    }
     /**
      * Finds the Incidents model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
+     *
      * @param int $id ID
      * @return Incidents the loaded model
      * @throws NotFoundHttpException if the model cannot be found
@@ -145,6 +166,6 @@ class IncidentController extends Controller
             return $model;
         }
 
-        throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
+        throw new NotFoundHttpException('Запрошенная страница не существует.');
     }
 }

@@ -44,7 +44,7 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
         ]);
         ?>
 
-    
+
         <?= Nav::widget([
             'options' => ['class' => 'navbar-nav me-auto'],
             'items' => [
@@ -53,6 +53,14 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
                     'url' => ['/incident/index'],
                     'visible' => !Yii::$app->user->isGuest
                         && (int)Yii::$app->user->identity->role === 1,
+                ],
+
+                [
+                    'label'   => 'Пользователи',
+                    'url'     => ['/user/index'],
+                    'visible' => !Yii::$app->user->isGuest
+                        && Yii::$app->user->identity
+                        && (int) Yii::$app->user->identity->role === 1,
                 ],
             ],
         ]); ?>
