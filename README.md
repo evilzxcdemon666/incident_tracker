@@ -22,7 +22,7 @@
    Это создаст папку vendor/ и файл vendor/autoload.php, без которого Yii не запустится
 5. Откройте config/db.php и укажите доступы к вашей MySQL:
 
-php
+   php
 return [
     'class'    => 'yii\db\Connection',
     'dsn'      => 'mysql:host=localhost;dbname=incident_tracker',
@@ -32,8 +32,8 @@ return [
 ];
 
 6. Далее создайте базу данных в MySQL 
-```sql
-CREATE DATABASE incident_tracker CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+   CREATE DATABASE incident_tracker CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
  
 7. Примените миграции для настройки базы данных:
   
